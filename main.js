@@ -19,7 +19,6 @@ class HabitsView extends ItemView {
   constructor(leaf, plugin) {
     super(leaf);
     this.plugin = plugin;
-    this.file = null;
   }
   getViewType() { return VIEW_TYPE; }
   getDisplayText() { return "Hábitos do dia"; }
@@ -27,42 +26,39 @@ class HabitsView extends ItemView {
 
   async onOpen() {
     this.contentEl.addClass("daily-habits");
-    this.registerEvent(this.app.workspace.on("active-leaf-change", () => this.follow()));
     this.registerEvent(this.app.metadataCache.on("changed", (f) => {
-      if (this.file && f.path === this.file.path) this.render();
+      if (f.path === this.plugin.todayPath()) this.render();
     }));
-    this.follow();
-  }
-
-  follow() {
-    const f = this.app.workspace.getActiveFile();
-    if (f instanceof TFile && f.extension === "md") {
-      this.file = f;
-      this.render();
-    } else if (!this.file) {
-      this.render();
-    }
+    this.registerEvent(this.app.vault.on("create", (f) => {
+      if (f.path === this.plugin.todayPath()) this.render();
+    }));
+    this.registerInterval(window.setInterval(() => {
+      if (this.shown !== this.plugin.todayPath()) this.render();
+    }, 30000));
+    this.render();
   }
 
   fm() {
-    if (!this.file) return {};
-    return this.app.metadataCache.getFileCache(this.file)?.frontmatter ?? {};
+    const f = this.plugin.todayFile();
+    if (!f) return {};
+    return this.app.metadataCache.getFileCache(f)?.frontmatter ?? {};
   }
 
   async set(key, value) {
-    if (!this.file) return;
-    await this.app.fileManager.processFrontMatter(this.file, (fm) => { fm[key] = value; });
+    const file = await this.plugin.ensureToday();
+    await this.app.fileManager.processFrontMatter(file, (fm) => { fm[key] = value; });
+    this.render();
   }
 
   render() {
     const el = this.contentEl;
     el.empty();
+    this.shown = this.plugin.todayPath();
     const head = el.createDiv({ cls: "dh-head" });
-    head.createEl("div", { cls: "dh-title", text: this.file ? this.file.basename : "Sem nota ativa" });
-    const btn = head.createEl("button", { text: "Hoje" });
+    head.createEl("div", { cls: "dh-title", text: "Hoje · " + this.plugin.todayPath().split("/").pop().replace(/\.md$/, "") });
+    const btn = head.createEl("button", { text: "Abrir" });
     btn.onclick = () => this.plugin.openToday();
 
-    if (!this.file) return;
     const fm = this.fm();
 
     for (const c of COUNTERS) {
@@ -94,7 +90,7 @@ module.exports = class DailyHabitsPlugin extends Plugin {
     this.registerView(VIEW_TYPE, (leaf) => new HabitsView(leaf, this));
     this.addRibbonIcon("check-square", "Hábitos do dia", () => this.activate());
     this.addCommand({ id: "open-panel", name: "Abrir painel de hábitos", callback: () => this.activate() });
-    this.addCommand({ id: "open-today", name: "Abrir nota diária de hoje com painel", callback: async () => { await this.openToday(); await this.activate(); } });
+    this.addCommand({ id: "open-today", name: "Abrir nota diária de hoje com painel", callback: async () => { await this.activate(); await this.openToday(); } });
   }
 
   async activate() {
@@ -106,27 +102,41 @@ module.exports = class DailyHabitsPlugin extends Plugin {
     this.app.workspace.revealLeaf(leaf);
   }
 
-  async openToday() {
+  todayPath() {
     const opts = this.app.internalPlugins?.getPluginById?.("daily-notes")?.instance?.options ?? {};
     const format = opts.format || "YYYY-MM-DD";
     const folder = opts.folder || "";
-    const path = normalizePath(`${folder}/${moment().format(format)}.md`);
-    let file = this.app.vault.getAbstractFileByPath(path);
-    if (!file) {
-      const dir = path.split("/").slice(0, -1);
-      let acc = "";
-      for (const part of dir) {
-        acc = acc ? `${acc}/${part}` : part;
-        if (!this.app.vault.getAbstractFileByPath(acc)) await this.app.vault.createFolder(acc);
-      }
-      let content = "";
-      if (opts.template) {
-        const tf = this.app.vault.getAbstractFileByPath(normalizePath(opts.template + (opts.template.endsWith(".md") ? "" : ".md")));
-        if (tf instanceof TFile) content = await this.app.vault.read(tf);
-      }
-      file = await this.app.vault.create(path, content);
-      new Notice("Nota diária criada");
+    return normalizePath(`${folder}/${moment().format(format)}.md`);
+  }
+
+  todayFile() {
+    const f = this.app.vault.getAbstractFileByPath(this.todayPath());
+    return f instanceof TFile ? f : null;
+  }
+
+  async ensureToday() {
+    const existing = this.todayFile();
+    if (existing) return existing;
+    const opts = this.app.internalPlugins?.getPluginById?.("daily-notes")?.instance?.options ?? {};
+    const path = this.todayPath();
+    const dir = path.split("/").slice(0, -1);
+    let acc = "";
+    for (const part of dir) {
+      acc = acc ? `${acc}/${part}` : part;
+      if (!this.app.vault.getAbstractFileByPath(acc)) await this.app.vault.createFolder(acc);
     }
+    let content = "";
+    if (opts.template) {
+      const tf = this.app.vault.getAbstractFileByPath(normalizePath(opts.template + (opts.template.endsWith(".md") ? "" : ".md")));
+      if (tf instanceof TFile) content = await this.app.vault.read(tf);
+    }
+    const file = await this.app.vault.create(path, content);
+    new Notice("Nota diária criada");
+    return file;
+  }
+
+  async openToday() {
+    const file = await this.ensureToday();
     await this.app.workspace.getLeaf(false).openFile(file);
   }
 
