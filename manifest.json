@@ -1,0 +1,9 @@
+{
+  "id": "daily-habits",
+  "name": "Daily Habits",
+  "version": "1.0.0",
+  "minAppVersion": "1.4.0",
+  "description": "Painel para editar variáveis do frontmatter da nota diária (dentes, exercício, refeição, cerveja...).",
+  "author": "Alan",
+  "isDesktopOnly": false
+}
