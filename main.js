@@ -3,6 +3,12 @@ const { Plugin, ItemView, TFile, Notice, normalizePath, moment } = require("obsi
 const VIEW_TYPE = "daily-habits-view";
 
 const COUNTERS = [{ key: "dentes", label: "Dentes", max: 3 }];
+const BUTTONS = [
+  {
+    label: "Dor",
+    uri: "obsidian://adv-uri?vault=Sync&commandid=quickadd%3Achoice%3A0b457e49-ae4e-4bdb-a30e-e24a90dc6410",
+  },
+];
 const TOGGLES = [
   { key: "exercício", label: "Exercício" },
   { key: "refeição", label: "Refeição" },
@@ -11,7 +17,6 @@ const TOGGLES = [
   { key: "journal", label: "Journal" },
   { key: "x", label: "X" },
   { key: "m", label: "M" },
-  { key: "dor", label: "Dor" },
   { key: "dm", label: "DM" },
 ];
 
@@ -81,6 +86,13 @@ class HabitsView extends ItemView {
       row.createSpan({ cls: "dh-label", text: t.label });
       const box = row.createDiv({ cls: "checkbox-container" + (on ? " is-enabled" : "") });
       box.onclick = () => this.set(t.key, !on);
+    }
+
+    for (const b of BUTTONS) {
+      const row = el.createDiv({ cls: "dh-row" });
+      row.createSpan({ cls: "dh-label", text: b.label });
+      const btn = row.createEl("button", { text: "Registrar" });
+      btn.onclick = () => window.open(b.uri);
     }
   }
 }
