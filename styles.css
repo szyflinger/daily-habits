@@ -4,12 +4,12 @@
 .daily-habits .dh-date { font-size:var(--font-ui-large); font-weight:600; }
 .daily-habits .dh-open { font-size:var(--font-ui-smaller); }
 
-.daily-habits .dh-card { background:var(--background-secondary-alt); border:1px solid var(--background-modifier-border); border-radius:var(--radius-l); padding:12px 14px; margin-bottom:14px; }
-.daily-habits .dh-card-top { display:flex; justify-content:space-between; margin-bottom:8px; }
+.daily-habits .dh-card { background:var(--background-secondary-alt); border:1px solid var(--background-modifier-border); border-radius:var(--radius-l); padding:8px 12px; margin-bottom:12px; }
+.daily-habits .dh-card-top { display:flex; justify-content:space-between; margin-bottom:4px; font-size:var(--font-ui-small); }
 .daily-habits .dh-card-label { font-weight:600; }
 .daily-habits .dh-card-count { color:var(--text-muted); font-variant-numeric:tabular-nums; }
-.daily-habits .dh-teeth { display:flex; gap:10px; justify-content:center; }
-.daily-habits .dh-tooth { flex:1; text-align:center; font-size:28px; padding:8px 0; border-radius:var(--radius-m); background:var(--background-primary); border:1px solid var(--background-modifier-border); filter:grayscale(1); opacity:.35; cursor:pointer; transition:all .15s ease; }
+.daily-habits .dh-teeth { display:flex; gap:8px; justify-content:center; }
+.daily-habits .dh-tooth { flex:1; text-align:center; font-size:18px; padding:2px 0; border-radius:var(--radius-m); background:var(--background-primary); border:1px solid var(--background-modifier-border); filter:grayscale(1); opacity:.35; cursor:pointer; transition:all .15s ease; }
 .daily-habits .dh-tooth.is-on { filter:none; opacity:1; border-color:var(--interactive-accent); }
 
 .daily-habits .dh-section { font-size:var(--font-ui-smaller); color:var(--text-faint); text-transform:uppercase; letter-spacing:.06em; margin:0 2px 8px; }

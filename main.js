@@ -18,7 +18,7 @@ const TOGGLES = [
   { key: "journal", label: "Journal", icon: "📓" },
   { key: "x", label: "X", icon: "✦" },
   { key: "m", label: "M", icon: "✦" },
-  { key: "dm", label: "DM", icon: "✦" },
+  { key: "dm", label: "DM", icon: "😴" },
 ];
 
 class HabitsView extends ItemView {
