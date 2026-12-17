@@ -2,22 +2,23 @@ const { Plugin, ItemView, TFile, Notice, normalizePath, moment } = require("obsi
 
 const VIEW_TYPE = "daily-habits-view";
 
-const COUNTERS = [{ key: "dentes", label: "Dentes", max: 3 }];
+const TEETH = { key: "dentes", label: "Dentes", icon: "🦷", max: 3 };
 const BUTTONS = [
   {
     label: "Dor",
+    icon: "🩹",
     uri: "obsidian://adv-uri?vault=Sync&commandid=quickadd%3Achoice%3A0b457e49-ae4e-4bdb-a30e-e24a90dc6410",
   },
 ];
 const TOGGLES = [
-  { key: "exercício", label: "Exercício" },
-  { key: "refeição", label: "Refeição" },
-  { key: "cerveja", label: "Cerveja" },
-  { key: "meditei", label: "Meditei" },
-  { key: "journal", label: "Journal" },
-  { key: "x", label: "X" },
-  { key: "m", label: "M" },
-  { key: "dm", label: "DM" },
+  { key: "exercício", label: "Exercício", icon: "🏃" },
+  { key: "refeição", label: "Refeição", icon: "🍽️" },
+  { key: "cerveja", label: "Cerveja", icon: "🍺" },
+  { key: "meditei", label: "Meditei", icon: "🧘" },
+  { key: "journal", label: "Journal", icon: "📓" },
+  { key: "x", label: "X", icon: "✦" },
+  { key: "m", label: "M", icon: "✦" },
+  { key: "dm", label: "DM", icon: "✦" },
 ];
 
 class HabitsView extends ItemView {
@@ -59,40 +60,43 @@ class HabitsView extends ItemView {
     const el = this.contentEl;
     el.empty();
     this.shown = this.plugin.todayPath();
-    const head = el.createDiv({ cls: "dh-head" });
-    head.createEl("div", { cls: "dh-title", text: "Hoje · " + this.plugin.todayPath().split("/").pop().replace(/\.md$/, "") });
-    const btn = head.createEl("button", { text: "Abrir" });
-    btn.onclick = () => this.plugin.openToday();
-
     const fm = this.fm();
+    const marked = TOGGLES.filter((t) => fm[t.key] === true).length;
 
-    for (const c of COUNTERS) {
-      const val = Math.min(c.max, Math.max(0, Number(fm[c.key]) || 0));
-      const row = el.createDiv({ cls: "dh-row" });
-      row.createSpan({ cls: "dh-label", text: c.label });
-      const ctl = row.createDiv({ cls: "dh-counter" });
-      const minus = ctl.createEl("button", { text: "−" });
-      ctl.createSpan({ cls: "dh-value", text: `${val}/${c.max}` });
-      const plus = ctl.createEl("button", { text: "+" });
-      minus.disabled = val <= 0;
-      plus.disabled = val >= c.max;
-      minus.onclick = () => this.set(c.key, Math.max(0, val - 1));
-      plus.onclick = () => this.set(c.key, Math.min(c.max, val + 1));
+    const head = el.createDiv({ cls: "dh-head" });
+    const titles = head.createDiv({ cls: "dh-titles" });
+    const day = moment();
+    titles.createDiv({ cls: "dh-day", text: day.format("dddd") });
+    titles.createDiv({ cls: "dh-date", text: day.format("D [de] MMMM") });
+    const open = head.createEl("button", { cls: "dh-open", text: "Abrir nota" });
+    open.onclick = () => this.plugin.openToday();
+
+    const val = Math.min(TEETH.max, Math.max(0, Number(fm[TEETH.key]) || 0));
+    const card = el.createDiv({ cls: "dh-card" });
+    const top = card.createDiv({ cls: "dh-card-top" });
+    top.createSpan({ cls: "dh-card-label", text: TEETH.label });
+    top.createSpan({ cls: "dh-card-count", text: `${val}/${TEETH.max}` });
+    const row = card.createDiv({ cls: "dh-teeth" });
+    for (let i = 1; i <= TEETH.max; i++) {
+      const t = row.createDiv({ cls: "dh-tooth" + (i <= val ? " is-on" : ""), text: TEETH.icon });
+      t.onclick = () => this.set(TEETH.key, i === val ? i - 1 : i);
     }
 
+    el.createDiv({ cls: "dh-section", text: marked ? `${marked} marcados` : "Nada marcado ainda" });
+    const grid = el.createDiv({ cls: "dh-grid" });
     for (const t of TOGGLES) {
       const on = fm[t.key] === true;
-      const row = el.createDiv({ cls: "dh-row" });
-      row.createSpan({ cls: "dh-label", text: t.label });
-      const box = row.createDiv({ cls: "checkbox-container" + (on ? " is-enabled" : "") });
-      box.onclick = () => this.set(t.key, !on);
+      const tile = grid.createDiv({ cls: "dh-tile" + (on ? " is-on" : "") });
+      tile.createSpan({ cls: "dh-icon", text: t.icon });
+      tile.createSpan({ cls: "dh-tile-label", text: t.label });
+      tile.onclick = () => this.set(t.key, !on);
     }
 
     for (const b of BUTTONS) {
-      const row = el.createDiv({ cls: "dh-row" });
-      row.createSpan({ cls: "dh-label", text: b.label });
-      const btn = row.createEl("button", { text: "Registrar" });
-      btn.onclick = () => window.open(b.uri);
+      const tile = el.createDiv({ cls: "dh-action" });
+      tile.createSpan({ cls: "dh-icon", text: b.icon });
+      tile.createSpan({ cls: "dh-tile-label", text: `Registrar ${b.label.toLowerCase()}` });
+      tile.onclick = () => window.open(b.uri);
     }
   }
 }
