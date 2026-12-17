@@ -6,19 +6,19 @@ const TEETH = { key: "dentes", label: "Dentes", icon: "🦷", max: 3 };
 const BUTTONS = [
   {
     label: "Dor",
-    icon: "🩹",
+    icon: "🤕",
     uri: "obsidian://adv-uri?vault=Sync&commandid=quickadd%3Achoice%3A0b457e49-ae4e-4bdb-a30e-e24a90dc6410",
   },
 ];
 const TOGGLES = [
-  { key: "exercício", label: "Exercício", icon: "🏃" },
-  { key: "refeição", label: "Refeição", icon: "🍽️" },
+  { key: "exercício", label: "Exercício", icon: "🏋️" },
+  { key: "refeição", label: "Refeição", icon: "🍔" },
   { key: "cerveja", label: "Cerveja", icon: "🍺" },
   { key: "meditei", label: "Meditei", icon: "🧘" },
-  { key: "journal", label: "Journal", icon: "📓" },
-  { key: "x", label: "X", icon: "✦" },
-  { key: "m", label: "M", icon: "✦" },
-  { key: "dm", label: "DM", icon: "😴" },
+  { key: "journal", label: "Journal", icon: "📖" },
+  { key: "x", label: "X", icon: "❌" },
+  { key: "m", label: "M", icon: "Ⓜ️" },
+  { key: "dm", label: "DM", icon: "🥱" },
 ];
 
 class HabitsView extends ItemView {
