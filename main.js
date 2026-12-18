@@ -101,8 +101,38 @@ class HabitsView extends ItemView {
   }
 }
 
+const slug = (k) => k.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
 module.exports = class DailyHabitsPlugin extends Plugin {
   async onload() {
+    // Comandos de 1 toque (usados pelo widget via Advanced URI): agem na nota de hoje, aberta ou não
+    for (const t of TOGGLES) {
+      this.addCommand({
+        id: "toggle-" + slug(t.key),
+        name: "Alternar " + t.label,
+        callback: async () => {
+          const f = await this.ensureToday();
+          let on = false;
+          await this.app.fileManager.processFrontMatter(f, (fm) => { on = !(fm[t.key] === true); fm[t.key] = on; });
+          new Notice(`${t.label}: ${on ? "sim" : "não"}`);
+        },
+      });
+    }
+    for (const [id, name, d] of [["dentes-mais", "Dentes +1", 1], ["dentes-menos", "Dentes −1", -1]]) {
+      this.addCommand({
+        id, name,
+        callback: async () => {
+          const f = await this.ensureToday();
+          let v = 0;
+          await this.app.fileManager.processFrontMatter(f, (fm) => {
+            v = Math.min(TEETH.max, Math.max(0, (Number(fm[TEETH.key]) || 0) + d));
+            fm[TEETH.key] = v;
+          });
+          new Notice(`Dentes: ${v}/${TEETH.max}`);
+        },
+      });
+    }
+
     this.registerView(VIEW_TYPE, (leaf) => new HabitsView(leaf, this));
     this.addRibbonIcon("check-square", "Hábitos do dia", () => this.activate());
     this.addCommand({ id: "open-panel", name: "Abrir painel de hábitos", callback: () => this.activate() });
